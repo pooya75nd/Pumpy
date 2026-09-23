@@ -1,0 +1,14 @@
+# Secrets — NE JAMAIS committer
+.env
+
+# État local du bot (wallets suivis, etc.)
+state.json
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# OS
+.DS_Store
