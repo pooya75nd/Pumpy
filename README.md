@@ -1,74 +1,63 @@
-# Bot de copy trading Pump.fun (Telegram)
+Pumpy
 
-Copie automatiquement les achats/ventes de wallets Solana ciblés sur Pump.fun,
-avec pilotage via Telegram.
+Pumpy is a self-hosted, Telegram-controlled copy-trading bot for Pump.fun memecoins on Solana. It watches the wallets you choose and mirrors their buys and sells automatically.
 
-## Architecture
-- **PumpPortal** (gratuit) : websocket temps réel pour détecter les trades des
-  wallets suivis, + API pour construire les transactions de swap.
-- **Ta clé privée ne quitte jamais ta machine** : PumpPortal te renvoie une
-  transaction non signée, tu la signes toi-même localement (`trader.py`).
-- **Helius RPC** (gratuit, 100k requêtes/jour) : pour broadcaster tes
-  transactions signées sur Solana.
-- **python-telegram-bot** : contrôle à distance.
+⚠️ Memecoin copy trading is highly risky. Pumpy offers no guarantee of profit. Use it at your own risk.
 
-## Installation
-
-```bash
+How it works
+PumpPortal (free) provides a real-time websocket that detects trades made by the wallets you follow.
+PumpPortal's API builds an unsigned swap transaction.
+The bot signs the transaction locally with your private key (trader.py). Your key never leaves your machine.
+Helius RPC (free tier) broadcasts the signed transaction to the Solana network.
+python-telegram-bot lets you control everything remotely from Telegram.
+Features
+Add, remove and list followed wallets
+Pause and resume copying (the bot starts paused by default)
+Trade size as a fixed SOL amount or as a percentage of the original trade
+Optional daily loss limit (in SOL)
+Status and bot wallet balance
+Dry-run mode enabled by default (DRY_RUN=true): trades are detected and notified, but never sent
+Installation
+bash
+git clone https://github.com/pooya75nd/Pumpy.git
+cd Pumpy
 pip install -r requirements.txt
 cp .env.example .env
-```
 
-Remplis `.env` :
-1. `TRADER_PRIVATE_KEY` — clé privée (base58) du wallet qui va trader. **Utilise
-   un wallet dédié avec seulement les fonds que tu es prêt à risquer, jamais
-   ton wallet principal.**
-2. `SOLANA_RPC_URL` — crée un compte gratuit sur https://www.helius.dev,
-   récupère ton URL RPC.
-3. `TELEGRAM_BOT_TOKEN` — parle à [@BotFather](https://t.me/BotFather) sur
-   Telegram, `/newbot`, copie le token.
-4. `TELEGRAM_ALLOWED_CHAT_ID` — envoie `/start` à
-   [@userinfobot](https://t.me/userinfobot) pour récupérer ton chat_id.
-   Ça empêche n'importe qui d'autre de piloter ton bot.
-5. `DRY_RUN=true` — **laisse sur `true` pour commencer.** Le bot détecte les
-   trades et t'envoie les notifications, sans jamais envoyer de vraie
-   transaction. Bascule sur `false` seulement quand tu as vérifié que tout se
-   comporte comme prévu.
+Then edit .env and fill in:
 
-## Lancer le bot
+your trader wallet private key
+your RPC URL (Helius)
+your Telegram bot token
+your allowed Telegram chat ID
 
-```bash
+Keep DRY_RUN=true until you have checked that the bot behaves as expected.
+
+Usage
+bash
 python3 main.py
-```
 
-Puis sur Telegram, envoie `/start` au bot pour voir les commandes.
+Then send /start to your bot on Telegram.
 
-## Commandes Telegram
-- `/addwallet <adresse>` — suit un nouveau wallet
-- `/removewallet <adresse>` — arrête de le suivre
-- `/wallets` — liste les wallets suivis
-- `/pause` / `/resume` — coupe/relance la copie (démarre en pause par défaut)
-- `/setsize fixed 0.05` — 0.05 SOL fixe par trade copié
-- `/setsize percentage 10` — copie 10% de la taille du trade original
-- `/setlosslimit 1` — coupe automatiquement le bot après 1 SOL dépensé sur la
-  journée (`/setlosslimit off` pour désactiver)
-- `/status` — état actuel
-- `/balance` — solde SOL du wallet du bot
+Telegram commands
+Command	Description
+/start	Start the bot and show the menu
+(fill in)	Add a wallet to follow
+(fill in)	Remove a followed wallet
+(fill in)	List followed wallets
+(fill in)	Pause / resume copying
+(fill in)	Set trade size (fixed SOL or %)
+(fill in)	Set the daily loss limit
+(fill in)	Show status and wallet balance
+Known limitations
+The daily limit counts SOL spent on buys, not actual profit and loss.
+Slippage is a single global value in config.py.
+The free public Helius RPC may rate-limit under heavy activity.
+Open positions are not persisted between restarts.
+Security
+Use a dedicated wallet holding only funds you can afford to lose.
+Never commit your .env file to a public repository (it is already in .gitignore).
+Copy trading memecoins involves real slippage and latency risk: you will always buy after the wallet you copy.
+License
 
-## Limites connues de ce premier jet
-- La limite de perte quotidienne compte le **SOL dépensé en achats**, pas le
-  P&L réel (il faudrait suivre la valeur des positions ouvertes pour un vrai
-  stop-loss — dis-moi si tu veux qu'on l'ajoute).
-- Pas de gestion fine du slippage par trade (valeur globale dans `config.py`).
-- Le RPC public gratuit d'Helius peut rate-limiter en cas de forte activité
-  simultanée sur plusieurs wallets suivis.
-- Aucune persistance des positions ouvertes (pour calculer un P&L, il faudra
-  ajouter un suivi des soldes de tokens détenus).
-
-## Sécurité
-- Ne mets dans le wallet du bot que ce que tu es prêt à perdre.
-- `.env` contient ta clé privée : ne le commite jamais dans un repo public,
-  ajoute-le à `.gitignore`.
-- Le copy trading de memecoins comporte un risque réel de slippage et de
-  décalage (le wallet copié agit souvent plus vite que ton bot ne peut
-  réagir) : ce n'est pas une garantie de rentabilité.
+This project is licensed under the MIT License. See the LICENSE file for details.
